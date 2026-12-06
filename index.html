@@ -1,0 +1,59 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+  <meta name="theme-color" content="#071322">
+  <title>Neon District — Arcade 2D</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <div class="app-shell" id="appShell">
+    <header class="topbar">
+      <button class="brand" id="brandHome" aria-label="Início"><span class="brand-mark">N</span><span>NEON<span class="brand-light">DISTRICT</span></span></button>
+      <nav class="main-nav" aria-label="Navegação">
+        <button class="nav-link active" data-page="home">Jogar</button>
+        <button class="nav-link" data-page="library">Biblioteca</button>
+        <button class="nav-link" data-page="store">Descobrir</button>
+      </nav>
+      <div class="top-actions"><button class="icon-btn" id="soundToggle" aria-label="Som">♫</button><button class="profile-chip" id="profileButton"><span class="avatar-mini">D</span><span id="profileNameTop">Davi</span><span class="level">NV 08</span></button></div>
+    </header>
+
+    <main>
+      <section id="welcome" class="welcome-screen">
+        <div class="welcome-grid"></div><div class="welcome-orb orb-one"></div><div class="welcome-orb orb-two"></div>
+        <div class="welcome-content"><div class="welcome-kicker"><span class="live-dot"></span> ARCADE 2D • EDIÇÃO BRASILEIRA</div><div class="welcome-logo">NEON<br><span>DISTRICT</span></div><p>Uma cidade inteira. Histórias que são suas.</p><button class="primary-btn" id="enterButton"><span class="keycap">X</span> ENTRAR NA CIDADE <span class="arrow">↗</span></button><div class="welcome-foot">CONTROLES: WASD / SETAS &nbsp;·&nbsp; TOQUE &nbsp;·&nbsp; CONTROLE BLUETOOTH</div></div>
+        <div class="welcome-side">SÃO PAULO<br><span>23° 32' S · 46° 38' W</span></div>
+      </section>
+
+      <section id="homePage" class="page hidden">
+        <div class="hero" id="hero">
+          <div class="hero-art" id="heroArt"><div class="hero-sun"></div><div class="hero-skyline"></div><div class="hero-road"></div><div class="hero-car">▰</div><div class="hero-palm">✦</div></div>
+          <div class="hero-shade"></div><div class="hero-copy"><div class="eyebrow"><span class="live-dot"></span> DESTAQUE DA SEMANA</div><h1>CONEXÃO<br><i>URBANA</i></h1><p>As ruas não esperam. Construa seu caminho no coração de uma cidade que nunca dorme.</p><div class="hero-actions"><button class="primary-btn" id="playFeatured"><span class="play-tri">▶</span> JOGAR AGORA</button><button class="outline-btn" id="detailsFeatured">DETALHES <span>↗</span></button></div><div class="hero-meta"><span>● 2D TOP-DOWN</span><span>◷ 12 MIN</span><span>✦ CAMPANHA</span></div></div><div class="hero-index">01 <span>/ 05</span></div>
+        </div>
+        <div class="section-head"><div><div class="eyebrow muted-eyebrow">SUA PRÓXIMA AVENTURA</div><h2>Continue jogando</h2></div><button class="text-btn" data-go="library">VER BIBLIOTECA <span>→</span></button></div>
+        <div class="game-row" id="continueRow"></div>
+        <div class="quick-panels"><button class="quick-card" data-page="profile"><span class="quick-icon">◉</span><span><b>Seu perfil</b><small>Progresso & troféus</small></span><i>↗</i></button><button class="quick-card" data-page="settings"><span class="quick-icon">⚙</span><span><b>Personalizar</b><small>Controles & aparência</small></span><i>↗</i></button><button class="quick-card" id="cloudCard"><span class="quick-icon">☁</span><span><b>Salvamento local</b><small>Sincronização neste dispositivo</small></span><i>✓</i></button></div>
+      </section>
+
+      <section id="libraryPage" class="page hidden"><div class="page-heading"><div><div class="eyebrow muted-eyebrow">TODAS AS AVENTURAS</div><h1>Sua biblioteca<span class="count-pill">05</span></h1><p>Jogos originais 2D, prontos para jogar.</p></div><div class="search-box"><span>⌕</span><input id="searchInput" placeholder="Buscar jogo..." aria-label="Buscar jogo"></div></div><div class="library-grid" id="libraryGrid"></div></section>
+
+      <section id="storePage" class="page hidden"><div class="page-heading"><div><div class="eyebrow muted-eyebrow">FEITO PARA VOCÊ</div><h1>Descobrir</h1><p>Novas experiências chegam em breve.</p></div></div><div class="discover-banner"><div class="discover-copy"><div class="eyebrow">NEON DISTRICT ORIGINALS</div><h2>Pequenos mundos.<br>Grandes histórias.</h2><p>Uma coleção de aventuras 2D independentes, criadas para jogar em qualquer tela.</p><button class="outline-btn" data-go="library">EXPLORAR COLEÇÃO →</button></div><div class="discover-shapes"><span>ND</span><b>02</b></div></div><h2 class="subhead">Em breve na cidade</h2><div class="coming-row"><article class="coming-card"><span>01 / CORRIDA</span><b>Asfalto<br>Elétrico</b><small>Chegando em breve</small></article><article class="coming-card"><span>02 / AVENTURA</span><b>Última<br>Estação</b><small>Chegando em breve</small></article><article class="coming-card"><span>03 / ARCADE</span><b>Ritmo<br>Noturno</b><small>Chegando em breve</small></article></div></section>
+
+      <section id="settingsPage" class="page hidden"><div class="page-heading"><div><div class="eyebrow muted-eyebrow">DO SEU JEITO</div><h1>Configurações</h1><p>Ajuste a experiência para sua tela e seus controles.</p></div></div><div class="settings-layout"><aside class="settings-tabs"><button class="settings-tab active" data-setting="controls">⌘ <span>Controles</span></button><button class="settings-tab" data-setting="appearance">◐ <span>Aparência</span></button><button class="settings-tab" data-setting="audio">♫ <span>Áudio</span></button><button class="settings-tab" data-setting="accessibility">◎ <span>Acessibilidade</span></button></aside><div class="settings-panel" id="settingsPanel"></div></div></section>
+
+      <section id="profilePage" class="page hidden"><div class="page-heading"><div><div class="eyebrow muted-eyebrow">IDENTIDADE DE JOGO</div><h1>Seu perfil</h1><p>Seu progresso fica salvo neste dispositivo.</p></div></div><div class="profile-hero"><div class="avatar-large" id="avatarLarge">D</div><div class="profile-info"><span class="eyebrow">NÍVEL 08 · EXPLORADOR</span><h2 id="profileNameDisplay">Davi</h2><div class="xp-track"><span></span></div><small>680 / 1.000 XP para o próximo nível</small></div><button class="outline-btn" id="editProfile">EDITAR PERFIL</button></div><div class="section-head"><div><div class="eyebrow muted-eyebrow">CONQUISTAS</div><h2>Vitrine de troféus</h2></div><span class="trophy-count">🏆 03 CONQUISTADOS</span></div><div class="trophy-grid"><article class="trophy"><span class="trophy-medal bronze">◆</span><div><b>Primeiro rolê</b><small>Complete sua primeira missão</small></div><strong>BRONZE</strong></article><article class="trophy"><span class="trophy-medal silver">✦</span><div><b>Sem perder o ritmo</b><small>Jogue por 10 minutos</small></div><strong>PRATA</strong></article><article class="trophy locked"><span class="trophy-medal">◇</span><div><b>Lenda do bairro</b><small>Complete todas as missões</small></div><strong>BLOQUEADO</strong></article></div></section>
+
+      <section id="friendsPage" class="page hidden"><div class="page-heading"><div><div class="eyebrow muted-eyebrow">JOGUE JUNTO</div><h1>Amigos</h1><p>Convide alguém para explorar a cidade.</p></div></div><div class="empty-state"><div class="empty-symbol">◎</div><h2>A cidade é melhor com companhia.</h2><p>O modo social está sendo preparado. Seus jogos continuam disponíveis offline.</p><button class="outline-btn" data-go="library">ESCOLHER UM JOGO</button></div></section>
+    </main>
+
+    <footer class="bottom-bar"><span>NEON DISTRICT <i>•</i> ARCADE 2D</span><div><button data-page="friends">AMIGOS</button><button data-page="profile">PERFIL</button><button data-page="settings">CONFIGURAÇÕES</button></div><span class="fps-label"><i></i> PRONTO PARA JOGAR</span></footer>
+  </div>
+
+  <div class="game-overlay hidden" id="gameOverlay"><div class="game-topbar"><button class="game-back" id="backToMenu">← <span>VOLTAR</span></button><div class="game-title"><span class="game-live"></span><b>CONEXÃO URBANA</b><small>CAPÍTULO 01 · CENTRO</small></div><div class="game-stats"><span>◉ <b id="cashValue">R$ 250</b></span><span>✦ <b id="missionCounter">0/3</b></span><button id="pauseButton" aria-label="Pausar">Ⅱ</button></div></div><div class="game-stage"><canvas id="gameCanvas" aria-label="Jogo Conexão Urbana"></canvas><div class="mission-toast" id="missionToast"><span>MISSÃO ATUAL</span><b>Faça seu primeiro corre</b><small>Encontre o ponto marcado no mapa.</small></div><div class="game-hint" id="gameHint">WASD mover <i>·</i> E interagir <i>·</i> M mapa</div><div class="pause-panel hidden" id="pausePanel"><div class="eyebrow">PAUSA</div><h2>Respira um pouco.</h2><p>Seu progresso está salvo automaticamente.</p><button class="primary-btn" id="resumeButton">CONTINUAR JOGANDO</button><button class="outline-btn" id="quitGame">VOLTAR AO MENU</button></div><div class="mobile-controls" id="mobileControls"><div class="touch-stick" id="touchStick"><span class="stick-knob" id="stickKnob"></span></div><div class="touch-actions"><button data-action="interact">○<small>ENTRAR</small></button><button class="shoot" data-action="shoot">×<small>AÇÃO</small></button><button data-action="map">△<small>MAPA</small></button></div></div></div><div class="game-footer"><span>✦ <b id="objectiveText">OBJETIVO: ENCONTRE O MARCADOR</b></span><span>PROGRESSO SALVO NESTE DISPOSITIVO <i>•</i> 60 FPS</span></div></div>
+
+  <div class="modal-backdrop hidden" id="modalBackdrop"><div class="modal" id="modalContent"></div></div>
+  <div class="toast" id="toast"></div>
+  <script src="app.js"></script>
+</body>
+</html>
