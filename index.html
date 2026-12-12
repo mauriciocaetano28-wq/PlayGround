@@ -1,0 +1,107 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no" />
+  <title>Vice Coast</title>
+  <style>
+    :root{--cyan:#64e7ff;--pink:#ff3e87;--glass:rgba(5,12,22,.72)}
+    *{box-sizing:border-box;touch-action:none} html,body{width:100%;height:100%;margin:0;overflow:hidden;background:#07101a;font-family:Inter,Arial,sans-serif;color:white}
+    canvas{display:block;width:100%;height:100%;cursor:crosshair}
+    #loading{position:fixed;inset:0;z-index:100;display:flex;flex-direction:column;align-items:center;justify-content:center;background:linear-gradient(135deg,#07131e,#11172d 55%,#32142f);letter-spacing:.18em}
+    #loading h1{font-size:clamp(38px,8vw,86px);margin:0;text-transform:uppercase;text-shadow:0 0 35px #6ae6ff}.line{width:min(420px,65vw);height:3px;margin-top:28px;background:rgba(255,255,255,.12);overflow:hidden}.line i{display:block;width:55%;height:100%;background:linear-gradient(90deg,var(--cyan),var(--pink));animation:load 1.3s infinite}@keyframes load{from{transform:translateX(-110%)}to{transform:translateX(210%)}}
+    #setup,#pause{position:fixed;inset:0;z-index:90;display:none;align-items:center;justify-content:center;background:rgba(3,8,16,.78);backdrop-filter:blur(10px)}
+    .panel{width:min(720px,92vw);border:1px solid rgba(100,231,255,.32);background:var(--glass);border-radius:22px;padding:24px;box-shadow:0 20px 80px #000}.panel h2{margin:0 0 18px;font-size:26px}.grid{display:grid;grid-template-columns:1fr 1fr;gap:14px}.option{border:1px solid rgba(255,255,255,.12);border-radius:14px;padding:14px;background:rgba(255,255,255,.05)}.option.active{border-color:var(--cyan);box-shadow:inset 0 0 18px rgba(100,231,255,.11)}
+    .option label{display:block;font-size:11px;text-transform:uppercase;letter-spacing:.15em;color:#9eb2c4;margin-bottom:8px}.switches{display:flex;gap:8px}.switches button{border:1px solid rgba(255,255,255,.15);background:#111a28;color:white;border-radius:8px;padding:8px 11px}.switches button.active{background:var(--cyan);color:#061019}
+    .primary{width:100%;margin-top:18px;border:0;border-radius:12px;padding:14px;background:linear-gradient(90deg,#48cbe8,#ff4c91);color:white;font-weight:800;text-transform:uppercase;letter-spacing:.12em}
+    #hud{position:fixed;inset:0;z-index:10;pointer-events:none}#hud button{pointer-events:auto}
+    #topbar{position:absolute;top:18px;left:18px;display:flex;gap:10px;align-items:center}.pill{height:38px;display:flex;align-items:center;gap:8px;padding:0 12px;border:1px solid rgba(255,255,255,.13);border-radius:10px;background:var(--glass);font-size:13px;font-weight:700}.health{width:110px;height:5px;background:#1a2734;border-radius:5px;overflow:hidden}.health i{display:block;width:100%;height:100%;background:#66e7b7}
+    #stars{position:absolute;top:20px;right:20px;font-size:24px;letter-spacing:5px;color:rgba(255,255,255,.18);text-shadow:0 2px 8px #000}.star.on{color:#ffd458}
+    #mini{position:absolute;right:18px;bottom:18px;width:190px;height:190px;border:3px solid rgba(255,255,255,.72);border-radius:50%;overflow:hidden;background:rgba(4,13,20,.82);box-shadow:0 8px 30px #000;pointer-events:auto;cursor:pointer}#mini canvas{width:100%;height:100%}.mini-label{position:absolute;left:12px;bottom:10px;font-size:10px;letter-spacing:.14em;font-weight:800;transform:rotate(-12deg);text-shadow:0 1px 4px #000}
+    #expanded{position:fixed;display:none;z-index:50;left:50%;top:50%;width:min(520px,78vw);aspect-ratio:1;transform:translate(-50%,-50%);border:3px solid rgba(255,255,255,.8);border-radius:16px;overflow:hidden;background:#0b1821;box-shadow:0 20px 100px #000}#expanded canvas{width:100%;height:100%}
+    #vehPanel{position:absolute;left:18px;bottom:18px;width:230px;border:1px solid rgba(255,255,255,.12);border-radius:12px;padding:10px;background:var(--glass);font-size:12px}.bars{display:grid;grid-template-columns:48px 1fr;gap:7px;margin-top:7px}.track{height:5px;background:#263442}.track i{display:block;height:100%;background:var(--cyan)}
+    #controls{position:absolute;inset:0;pointer-events:none}.touch{pointer-events:auto;position:absolute;border:1px solid rgba(255,255,255,.16);border-radius:50%;background:rgba(8,20,32,.42);display:none;align-items:center;justify-content:center;color:white;font-weight:800;text-shadow:0 2px 4px #000;backdrop-filter:blur(3px)}
+    #stickBase{left:24px;bottom:28px;width:130px;height:130px}.stick{width:54px;height:54px;border-radius:50%;background:rgba(100,231,255,.24);border:1px solid rgba(100,231,255,.5)}#enterBtn{right:28px;bottom:210px;width:72px;height:72px;border-radius:18px;color:#ffd;display:none}#brakeBtn{right:28px;bottom:118px;width:72px;height:72px;border-radius:18px;display:none}#exitBtn{right:28px;bottom:28px;width:72px;height:72px;border-radius:18px;display:none}
+    #crosshair{position:absolute;left:50%;top:50%;width:8px;height:8px;border:1px solid rgba(255,255,255,.7);border-radius:50%;transform:translate(-50%,-50%);display:none}
+    @media(pointer:coarse),(max-width:800px){.touch{display:flex}#vehPanel{display:none}#mini{width:150px;height:150px}#stars{top:12px;right:12px}#topbar{top:12px;left:12px}.pill{height:34px}.grid{grid-template-columns:1fr}.panel{max-height:88vh;overflow:auto}}
+  </style>
+</head>
+<body>
+  <canvas id="game"></canvas>
+  <div id="loading"><h1>Vice Coast</h1><div class="line"><i></i></div><small style="margin-top:15px;opacity:.65">CARREGANDO CIDADE</small></div>
+  <div id="setup"><div class="panel"><h2>Configuração inicial</h2><div class="grid">
+    <div class="option active"><label>Tipo de controle</label><div class="switches"><button class="active" data-control="virtual">Virtual</button><button data-control="keyboard">Teclado</button></div></div>
+    <div class="option active"><label>Minimapa</label><div class="switches"><button class="active" data-mini="circle">Circular</button><button data-mini="square">Quadrado</button></div></div>
+    <div class="option"><label>Qualidade gráfica</label><div class="switches"><button class="active" data-quality="high">Alta</button><button data-quality="medium">Média</button></div></div>
+    <div class="option"><label>Clima</label><div class="switches"><button class="active" data-weather="clear">Sol</button><button data-weather="rain">Chuva</button></div></div>
+  </div><button class="primary" id="startBtn">Começar o jogo</button></div></div>
+  <div id="hud"><div id="topbar"><div class="pill">VITOR <span class="health"><i id="health"></i></span></div><div class="pill" id="location">DOWNTOWN</div></div><div id="stars"><span class="star">★</span><span class="star">★</span><span class="star">★</span><span class="star">★</span><span class="star">★</span></div>
+    <div id="vehPanel">À PÉ <div class="bars"><span>VIDA</span><div class="track"><i id="lifeBar"></i></div><span>FAÇÃO</span><div class="track"><i style="width:32%"></i></div></div></div>
+    <div id="mini"><canvas id="map"></canvas><span class="mini-label">VICE COAST</span></div><div id="crosshair"></div>
+    <div id="controls"><div id="stickBase" class="touch"><div class="stick" id="stick"></div></div><div id="enterBtn" class="touch">GAS</div><div id="brakeBtn" class="touch">FREIO</div><div id="exitBtn" class="touch">SAIR</div></div>
+  </div>
+  <div id="expanded"><canvas id="bigMap"></canvas></div>
+  <script src="https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.min.js"></script>
+  <script>
+  let started=false,setupDone=false,quality='high',weather='clear',control='virtual',isTouch=matchMedia('(pointer: coarse)').matches;
+  const loading=document.getElementById('loading'),setup=document.getElementById('setup'),hud=document.getElementById('hud');
+  setTimeout(()=>{loading.style.display='none';setup.style.display='flex'},1500);
+  document.querySelectorAll('.switches').forEach(g=>g.querySelectorAll('button').forEach(b=>b.onclick=()=>{g.querySelectorAll('button').forEach(x=>x.classList.remove('active'));b.classList.add('active');if(b.dataset.control)control=b.dataset.control;if(b.dataset.mini)document.getElementById('mini').style.borderRadius=b.dataset.mini==='square'?'12px':'50%';if(b.dataset.quality)quality=b.dataset.quality;if(b.dataset.weather){weather=b.dataset.weather;if(window.setWeather)window.setWeather(weather)}}));
+  document.getElementById('startBtn').onclick=()=>{setup.style.display='none';started=true;setupDone=true;if(window.initGame)initGame()};
+  document.getElementById('mini').onclick=()=>document.getElementById('expanded').style.display='block';document.getElementById('expanded').onclick=()=>document.getElementById('expanded').style.display='none';
+  window.onload=()=>{if(!window.THREE){document.body.innerHTML='<h1 style="padding:40px">Falha ao carregar gráficos. Reabra com internet.</h1>'}}
+  </script>
+  <script>
+  window.initGame=()=>{
+  const canvas=document.getElementById('game');const renderer=new THREE.WebGLRenderer({canvas,antialias:quality==='high'});renderer.setPixelRatio(Math.min(devicePixelRatio,quality==='high'?1.5:1));renderer.setSize(innerWidth,innerHeight);renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1.05;
+  const scene=new THREE.Scene();scene.background=new THREE.Color(0x84b6cf);scene.fog=new THREE.Fog(0x91b1bd,55,260);const camera=new THREE.PerspectiveCamera(58,innerWidth/innerHeight,.1,500);
+  const hemi=new THREE.HemisphereLight(0xc9efff,0x3c4c32,2.2);scene.add(hemi);const sun=new THREE.DirectionalLight(0xfff1cf,3.2);sun.position.set(-60,90,35);sun.castShadow=true;sun.shadow.mapSize.set(quality==='high'?2048:1024,quality==='high'?2048:1024);sun.shadow.camera.left=-100;sun.shadow.camera.right=100;sun.shadow.camera.top=100;sun.shadow.camera.bottom=-100;scene.add(sun);
+  const mat=(c)=>new THREE.MeshStandardMaterial({color:c,roughness:.78,metalness:.05});
+  const ground=new THREE.Mesh(new THREE.PlaneGeometry(320,320),mat(0x3c7b4c));ground.rotation.x=-Math.PI/2;ground.receiveShadow=true;scene.add(ground);
+  // roads
+  for(let x=-120;x<=120;x+=40){const r=new THREE.Mesh(new THREE.PlaneGeometry(14,320),mat(0x20262a));r.rotation.x=-Math.PI/2;r.position.y=.012;r.receiveShadow=true;scene.add(r)}
+  for(let z=-120;z<=120;z+=40){const r=new THREE.Mesh(new THREE.PlaneGeometry(320,14),mat(0x20262a));r.rotation.x=-Math.PI/2;r.position.y=.014;r.receiveShadow=true;scene.add(r)}
+  function roadMarkings(){const lm=new THREE.MeshBasicMaterial({color:0xe5d9a2});for(let x=-120;x<=120;x+=40)for(let z=-120;z<120;z+=10){let a=new THREE.Mesh(new THREE.PlaneGeometry(.25,4),lm);a.rotation.x=-Math.PI/2;a.position.set(x,z,.022);scene.add(a)}for(let z=-120;z<=120;z+=40)for(let x=-120;x<120;x+=10){let a=new THREE.Mesh(new THREE.PlaneGeometry(4,.25),lm);a.rotation.x=-Math.PI/2;a.position.set(x,z,.023);scene.add(a)}}roadMarkings();
+  // city blocks
+  const buildings=[];for(let bx=-140;bx<140;bx+=40)for(let bz=-140;bz<140;bz+=40){if(Math.abs(bx)%80===0&&Math.abs(bz)%80===0)continue;let w=12+Math.random()*8,d=12+Math.random()*8,h=8+Math.random()*35;let b=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),mat([0x66808a,0xb0a28c,0x7a7d79,0x8d6c62][Math.floor(Math.random()*4)]));b.position.set(bx+(Math.random()-0.5)*12,h/2,bz+(Math.random()-0.5)*12);b.castShadow=true;b.receiveShadow=true;scene.add(b);buildings.push(b)}
+  // palms
+  for(let i=0;i<30;i++){const x=(Math.random()-.5)*220,z=(Math.random()-.5)*220;if(Math.abs(x%40)<10||Math.abs(z%40)<10){const trunk=new THREE.Mesh(new THREE.CylinderGeometry(.25,.42,5,8),mat(0x785738));trunk.position.set(x,2.5,z);trunk.castShadow=true;scene.add(trunk);for(let j=0;j<7;j++){const leaf=new THREE.Mesh(new THREE.SphereGeometry(2.2,6,4),mat(0x4d8f50));leaf.scale.set(1.7,.12,.55);leaf.position.set(x+Math.cos(j*Math.PI*2/7)*2.2,5.3,z+Math.sin(j*Math.PI*2/7)*2.2);leaf.castShadow=true;scene.add(leaf)}}}
+  // water edge
+  const water=new THREE.Mesh(new THREE.PlaneGeometry(75,320),new THREE.MeshPhysicalMaterial({color:0x1687a8,roughness:.18,metalness:.15,transparent:true,opacity:.82,clearcoat:1}));water.rotation.x=-Math.PI/2;water.position.set(-175,.35,0);scene.add(water);
+  window.setWeather=(w)=>{scene.background.set(w==='rain'?0x5d6d78:0x84b6cf);scene.fog.color.set(w==='rain'?0x6d7d82:0x91b1bd)};
+  // player and cars
+  let player={x:0,z:18,y:0,angle:0,speed:0,inVehicle:false,health:100,wanted:0};
+  const keys={};addEventListener('keydown',e=>keys[e.key.toLowerCase()]=true);addEventListener('keyup',e=>keys[e.key.toLowerCase()]=false);addEventListener('click',()=>{});
+  function makeCar(type='car',color=0xe34d63){const g=new THREE.Group();const body=new THREE.Mesh(new THREE.BoxGeometry(type==='truck'||type==='pickup'?3.4:3.1,type==='motorcycle'?1:1.1,type==='truck'?7:5),mat(color));body.position.y=1.05;body.castShadow=true;g.add(body);if(type==='car'||type==='pickup'||type==='truck'){const cabin=new THREE.Mesh(new THREE.BoxGeometry(type==='truck'?2.7:2.6,.9,type==='truck'?2.8:2.5),new THREE.MeshStandardMaterial({color:0x1d2a33,metalness:.35,roughness:.18}));cabin.position.set(0,1.85,type==='truck'?-.8:-.2);cabin.castShadow=true;g.add(cabin)};if(type==='motorcycle'){body.scale.set(.55,1,1);const wmat=mat(0x111111);for(let z of [-1.7,1.7]){let w=new THREE.Mesh(new THREE.TorusGeometry(.55,.14,8,16),wmat);w.rotation.y=Math.PI/2;w.position.set(0,.55,z);g.add(w)}}else{const wmat=mat(0x17191b);for(let x of [-1.55,1.55])for(let z of [-1.7,1.7]){let w=new THREE.Mesh(new THREE.CylinderGeometry(.58,.58,.45,12),wmat);w.rotation.z=Math.PI/2;w.position.set(x,.58,z);g.add(w)}}scene.add(g);g.userData={speed:0,health:100,type};return g}
+  const cars=[];for(let i=0;i<9;i++)cars.push(makeCar(i%5===0?'motorcycle':i%7===0?'pickup':'car',[0xe34d63,0xf2c94c,0x42b883,0x4f78c4,0xb8bec2][i%5]).position.set((i%3-1)*40,0,(-90+i*24)));
+  let vehicle=null;const enter=document.getElementById('enterBtn'),exit=document.getElementById('exitBtn');
+  // NPCs
+  const npcs=[];for(let i=0;i<28;i++){const g=new THREE.Group();const body=new THREE.Mesh(new THREE.CapsuleGeometry(.35,.8,4,8),mat([0x8bd3dd,0xf0a6ca,0xf4d35e,0x7aa5d2][i%4]));body.position.y=1.05;body.castShadow=true;g.add(body);const head=new THREE.Mesh(new THREE.SphereGeometry(.28,8,8),mat(0xb9835b));head.position.y=2.05;g.add(head);g.position.set((Math.random()-.5)*220,0,(Math.random()-.5)*220);g.userData={a:Math.random()*6.28,spd:.7+Math.random()*.8};scene.add(g);npcs.push(g)}
+  // police
+  const police=[];for(let i=0;i<3;i++){let p=makeCar('car',0xeeeeee);p.children[0].material=mat(0xeeeeee);p.position.set(-40+i*20,0,-60);p.userData.police=true;police.push(p)}
+  const clock=new THREE.Clock();const keysVirtual={up:false,down:false,left:false,right:false};
+  function bindTouch(){const base=document.getElementById('stickBase'),stick=document.getElementById('stick');let active=false;function mv(e){let r=base.getBoundingClientRect(),t=e.touches[0],dx=t.clientX-(r.left+r.width/2),dy=t.clientY-(r.top+r.height/2),m=Math.min(r.width*.28,Math.hypot(dx,dy));let a=Math.atan2(dy,dx);dx=Math.cos(a)*m;dy=Math.sin(a)*m;stick.style.transform=`translate(${dx}px,${dy}px)`;keysVirtual.up=dy< -8;keysVirtual.down=dy>8;keysVirtual.left=dx< -8;keysVirtual.right=dx>8}base.addEventListener('touchstart',e=>{active=true;mv(e)},{passive:false});base.addEventListener('touchmove',e=>{e.preventEvent&&e.preventDefault();mv(e)},{passive:false});base.addEventListener('touchend',()=>{active=false;stick.style.transform='';Object.keys(keysVirtual).forEach(k=>keysVirtual[k]=false)});enter.addEventListener('touchstart',e=>{e.preventDefault();keysVirtual.up=true});enter.addEventListener('touchend',()=>keysVirtual.up=false);document.getElementById('brakeBtn').addEventListener('touchstart',e=>{e.preventDefault();keysVirtual.down=true});document.getElementById('brakeBtn').addEventListener('touchend',()=>keysVirtual.down=false);exit.onclick=()=>{if(vehicle){vehicle=null;player.inVehicle=false;player.x+=2;document.getElementById('vehPanel').innerHTML='À PÉ <div class="bars"><span>VIDA</span><div class="track"><i></i></div><span>FAÇÃO</span><div class="track"><i style="width:32%"></i></div></div>';exit.style.display='none'}}}
+  if(isTouch)bindTouch();
+  function nearestCar(){let n=null,d=6;for(const c of cars){let dist=Math.hypot(c.position.x-player.x,c.position.z-player.z);if(dist<d){d=dist;n=c}}return n}
+  enter.onclick=()=>{if(!player.inVehicle){let c=nearestCar();if(c){vehicle=c;player.inVehicle=true;exit.style.display='flex';document.getElementById('vehPanel').innerHTML='VEÍCULO <div class="bars"><span>MOTOR</span><div class="track"><i style="width:82%"></i></div><span>FUEL</span><div class="track"><i style="width:64%"></i></div></div>'}}else{vehicle=null;player.inVehicle=false;exit.style.display='none'}};
+  function stars(){document.querySelectorAll('.star').forEach((s,i)=>s.classList.toggle('on',i<player.wanted))}
+  function animate(){requestAnimationFrame(animate);let dt=Math.min(clock.getDelta(),.05);const forward=keys.w||keysVirtual.up,back=keys.s||keysVirtual.down,left=keys.a||keysVirtual.left,right=keys.d||keysVirtual.right;
+    if(!player.inVehicle){let dx=(right?1:0)-(left?1:0),dz=(back?1:0)-(forward?1:0);if(dx||dz){let l=Math.hypot(dx,dz);dx/=l;dz/=l;if(forward||back||left||right){player.x+=dx*dt*7;player.z+=dz*dt*7;player.angle=Math.atan2(dx,dz)}}if(keys['e']&&!enter.dataset.hit){let c=nearestCar();if(c){enter.dataset.hit='1';enter.onclick()}}if(!keys['e'])delete enter.dataset.hit}
+    else if(vehicle){let accel=(forward?1:0)-(back?1:0);vehicle.userData.speed+=accel*dt*(vehicle.userData.type==='motorcycle'?28:20);vehicle.userData.speed*=Math.pow(.965,dt*60);vehicle.userData.speed=Math.max(-10,Math.min(26,vehicle.userData.speed));if(left||right)vehicle.rotation.y+=(left?1:right?-1:0)*dt*(vehicle.userData.speed>0?1:-1)*1.55;vehicle.position.x+=Math.sin(vehicle.rotation.y)*vehicle.userData.speed*dt;vehicle.position.z+=Math.cos(vehicle.rotation.y)*vehicle.userData.speed*dt;player.x=vehicle.position.x;player.z=vehicle.position.z}
+    player.x=Math.max(-145,Math.min(145,player.x));player.z=Math.max(-145,Math.min(145,player.z));
+    // NPC movement
+    npcs.forEach(n=>{n.userData.a+=Math.sin(performance.now()*0.0002+n.position.x)*dt*.25;n.position.x+=Math.sin(n.userData.a)*n.userData.spd*dt;n.position.z+=Math.cos(n.userData.a)*n.userData.spd*dt;if(Math.abs(n.position.x)>145)n.position.x*=-.95;if(Math.abs(n.position.z)>145)n.position.z*=-.95});
+    // police pursues wanted
+    if(player.wanted>0)police.forEach(p=>{let a=Math.atan2(player.x-p.position.x,player.z-p.position.z);p.rotation.y=a;p.position.x+=Math.sin(a)*dt*5;p.position.z+=Math.cos(a)*dt*5});
+    if(player.inVehicle){for(const c of cars){if(c!==vehicle&&Math.hypot(c.position.x-player.x,c.position.z-player.z)<3){player.wanted=Math.max(player.wanted,1);stars();c.userData.health-=10;c.scale.y=.9}}}
+    // camera follow
+    let target=vehicle?vehicle.position:new THREE.Vector3(player.x,0,player.z);let camDist=player.inVehicle?13:9;let desired=new THREE.Vector3(target.x-Math.sin(player.inVehicle?vehicle.rotation.y:player.angle)*camDist,player.inVehicle?7:6,target.z-Math.cos(player.inVehicle?vehicle.rotation.y:player.angle)*camDist);camera.position.lerp(desired,1-Math.pow(.001,dt));camera.lookAt(target.x,player.inVehicle?1:1.4,target.z);
+    // water wave
+    water.material.opacity=.78+Math.sin(performance.now*.001)*.04;
+    renderer.render(scene,camera);drawMap(document.getElementById('map'));drawMap(document.getElementById('bigMap'),true)
+  }
+  function drawMap(c,big=false){const ctx=c.getContext('2d'),w=c.width=c.clientWidth||190,h=c.height=c.clientHeight||190;ctx.fillStyle='#102a32';ctx.fillRect(0,0,w,h);ctx.strokeStyle='#d9c986';ctx.lineWidth=big?5:3;for(let i=-160;i<=160;i+=40){let x=w/2+(i-player.x)*w/320;let y=h/2+(i-player.z)*h/320;ctx.beginPath();ctx.moveTo(x,0);ctx.lineTo(x,h);ctx.stroke();ctx.beginPath();ctx.moveTo(0,y);ctx.lineTo(w,y);ctx.stroke()}ctx.fillStyle='#55bca4';ctx.beginPath();ctx.arc(w/2-140*w/320, h/2,12,0,7);ctx.fill();ctx.save();ctx.translate(w/2,h/2);ctx.rotate(player.inVehicle?vehicle.rotation.y:-player.angle);ctx.fillStyle='#64e7ff';ctx.beginPath();ctx.moveTo(0,-7);ctx.lineTo(5,6);ctx.lineTo(-5,6);ctx.closePath();ctx.fill();ctx.restore();ctx.fillStyle='#f3c95a';npcs.slice(0,8).forEach(n=>{let x=w/2+(n.position.x-player.x)*w/320,y=h/2+(n.position.z-player.z)*h/320;if(x>0&&x<w&&y>0&&y<h){ctx.beginPath();ctx.arc(x,y,2,0,7);ctx.fill()}})}
+  stars();animate();}
+  </script>
+</body>
+</html>
