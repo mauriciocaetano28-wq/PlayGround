@@ -71,9 +71,15 @@
   window.setWeather=(w)=>{scene.background.set(w==='rain'?0x5d6d78:0x84b6cf);scene.fog.color.set(w==='rain'?0x6d7d82:0x91b1bd)};
   // player and cars
   let player={x:0,z:18,y:0,angle:0,speed:0,inVehicle:false,health:100,wanted:0};
+  const playerModel=new THREE.Group();
+  const playerBody=new THREE.Mesh(new THREE.CapsuleGeometry(.38,.95,5,8),mat(0x38bdf8));playerBody.position.y=1.05;playerBody.castShadow=true;playerModel.add(playerBody);
+  const playerHead=new THREE.Mesh(new THREE.SphereGeometry(.34,12,8),mat(0xc99567));playerHead.position.y=2.18;playerHead.castShadow=true;playerModel.add(playerHead);
+  scene.add(playerModel);
   const keys={};addEventListener('keydown',e=>keys[e.key.toLowerCase()]=true);addEventListener('keyup',e=>keys[e.key.toLowerCase()]=false);addEventListener('click',()=>{});
   function makeCar(type='car',color=0xe34d63){const g=new THREE.Group();const body=new THREE.Mesh(new THREE.BoxGeometry(type==='truck'||type==='pickup'?3.4:3.1,type==='motorcycle'?1:1.1,type==='truck'?7:5),mat(color));body.position.y=1.05;body.castShadow=true;g.add(body);if(type==='car'||type==='pickup'||type==='truck'){const cabin=new THREE.Mesh(new THREE.BoxGeometry(type==='truck'?2.7:2.6,.9,type==='truck'?2.8:2.5),new THREE.MeshStandardMaterial({color:0x1d2a33,metalness:.35,roughness:.18}));cabin.position.set(0,1.85,type==='truck'?-.8:-.2);cabin.castShadow=true;g.add(cabin)};if(type==='motorcycle'){body.scale.set(.55,1,1);const wmat=mat(0x111111);for(let z of [-1.7,1.7]){let w=new THREE.Mesh(new THREE.TorusGeometry(.55,.14,8,16),wmat);w.rotation.y=Math.PI/2;w.position.set(0,.55,z);g.add(w)}}else{const wmat=mat(0x17191b);for(let x of [-1.55,1.55])for(let z of [-1.7,1.7]){let w=new THREE.Mesh(new THREE.CylinderGeometry(.58,.58,.45,12),wmat);w.rotation.z=Math.PI/2;w.position.set(x,.58,z);g.add(w)}}scene.add(g);g.userData={speed:0,health:100,type};return g}
-  const cars=[];for(let i=0;i<9;i++)cars.push(makeCar(i%5===0?'motorcycle':i%7===0?'pickup':'car',[0xe34d63,0xf2c94c,0x42b883,0x4f78c4,0xb8bec2][i%5]).position.set((i%3-1)*40,0,(-90+i*24)));
+  const cars=[];
+  const vehicleTypes=['car','motorcycle','pickup','truck','pickup','car','motorcycle','truck','car'];
+  for(let i=0;i<vehicleTypes.length;i++){const c=makeCar(vehicleTypes[i],[0xe34d63,0xf2c94c,0x42b883,0x4f78c4,0xb8bec2][i%5]);c.position.set((i%3-1)*26,0,-82+i*22);if(i===0)c.position.set(0,0,28);cars.push(c)}
   let vehicle=null;const enter=document.getElementById('enterBtn'),exit=document.getElementById('exitBtn');
   // NPCs
   const npcs=[];for(let i=0;i<28;i++){const g=new THREE.Group();const body=new THREE.Mesh(new THREE.CapsuleGeometry(.35,.8,4,8),mat([0x8bd3dd,0xf0a6ca,0xf4d35e,0x7aa5d2][i%4]));body.position.y=1.05;body.castShadow=true;g.add(body);const head=new THREE.Mesh(new THREE.SphereGeometry(.28,8,8),mat(0xb9835b));head.position.y=2.05;g.add(head);g.position.set((Math.random()-.5)*220,0,(Math.random()-.5)*220);g.userData={a:Math.random()*6.28,spd:.7+Math.random()*.8};scene.add(g);npcs.push(g)}
@@ -89,11 +95,12 @@
     if(!player.inVehicle){let dx=(right?1:0)-(left?1:0),dz=(back?1:0)-(forward?1:0);if(dx||dz){let l=Math.hypot(dx,dz);dx/=l;dz/=l;if(forward||back||left||right){player.x+=dx*dt*7;player.z+=dz*dt*7;player.angle=Math.atan2(dx,dz)}}if(keys['e']&&!enter.dataset.hit){let c=nearestCar();if(c){enter.dataset.hit='1';enter.onclick()}}if(!keys['e'])delete enter.dataset.hit}
     else if(vehicle){let accel=(forward?1:0)-(back?1:0);vehicle.userData.speed+=accel*dt*(vehicle.userData.type==='motorcycle'?28:20);vehicle.userData.speed*=Math.pow(.965,dt*60);vehicle.userData.speed=Math.max(-10,Math.min(26,vehicle.userData.speed));if(left||right)vehicle.rotation.y+=(left?1:right?-1:0)*dt*(vehicle.userData.speed>0?1:-1)*1.55;vehicle.position.x+=Math.sin(vehicle.rotation.y)*vehicle.userData.speed*dt;vehicle.position.z+=Math.cos(vehicle.rotation.y)*vehicle.userData.speed*dt;player.x=vehicle.position.x;player.z=vehicle.position.z}
     player.x=Math.max(-145,Math.min(145,player.x));player.z=Math.max(-145,Math.min(145,player.z));
+    playerModel.visible=!player.inVehicle;playerModel.position.set(player.x,0,player.z);playerModel.rotation.y=player.angle;
     // NPC movement
     npcs.forEach(n=>{n.userData.a+=Math.sin(performance.now()*0.0002+n.position.x)*dt*.25;n.position.x+=Math.sin(n.userData.a)*n.userData.spd*dt;n.position.z+=Math.cos(n.userData.a)*n.userData.spd*dt;if(Math.abs(n.position.x)>145)n.position.x*=-.95;if(Math.abs(n.position.z)>145)n.position.z*=-.95});
     // police pursues wanted
     if(player.wanted>0)police.forEach(p=>{let a=Math.atan2(player.x-p.position.x,player.z-p.position.z);p.rotation.y=a;p.position.x+=Math.sin(a)*dt*5;p.position.z+=Math.cos(a)*dt*5});
-    if(player.inVehicle){for(const c of cars){if(c!==vehicle&&Math.hypot(c.position.x-player.x,c.position.z-player.z)<3){player.wanted=Math.max(player.wanted,1);stars();c.userData.health-=10;c.scale.y=.9}}}
+    if(player.inVehicle){for(const c of cars){if(c!==vehicle&&Math.hypot(c.position.x-player.x,c.position.z-player.z)<3){player.wanted=Math.max(player.wanted,1);stars();c.userData.health-=12;vehicle.userData.speed*=-.25;vehicle.position.x-=Math.sin(vehicle.rotation.y)*1.2;vehicle.position.z-=Math.cos(vehicle.rotation.y)*1.2;c.children[0].scale.z=Math.max(.82,c.children[0].scale.z-.025);c.children[0].position.y=.92}}}
     // camera follow
     let target=vehicle?vehicle.position:new THREE.Vector3(player.x,0,player.z);let camDist=player.inVehicle?13:9;let desired=new THREE.Vector3(target.x-Math.sin(player.inVehicle?vehicle.rotation.y:player.angle)*camDist,player.inVehicle?7:6,target.z-Math.cos(player.inVehicle?vehicle.rotation.y:player.angle)*camDist);camera.position.lerp(desired,1-Math.pow(.001,dt));camera.lookAt(target.x,player.inVehicle?1:1.4,target.z);
     // water wave
