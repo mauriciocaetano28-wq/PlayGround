@@ -1,0 +1,34 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>Ocean Legend</title>
+<style>
+*{box-sizing:border-box}html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#071827;font-family:Trebuchet MS,Arial,sans-serif;color:#fff;touch-action:none}canvas{display:block;width:100%;height:100%}
+#ui{position:absolute;inset:0;pointer-events:none} .panel{position:absolute;background:linear-gradient(135deg,rgba(6,20,35,.94),rgba(11,44,67,.86));border:1px solid rgba(255,255,255,.16);border-radius:14px;box-shadow:0 8px 30px rgba(0,0,0,.25);backdrop-filter:blur(6px)}
+#hud{top:14px;left:14px;width:280px;padding:12px}#name{font-weight:900;color:#ffe06b;font-size:18px}#level{float:right;color:#77e5ff} .bar{height:11px;background:#13243a;border-radius:20px;margin-top:7px;overflow:hidden}.fill{height:100%;background:linear-gradient(90deg,#ff4e77,#ff9d70);width:100%;transition:width .2s}.xp .fill{background:linear-gradient(90deg,#36b7ff,#72f7da)}
+#stats{top:14px;right:14px;padding:10px 14px;font-weight:800;text-align:right}.gold{color:#ffd95b}.sea{color:#78dfff}
+#log{left:14px;bottom:14px;width:310px;padding:10px 12px;font-size:13px;line-height:1.55;color:#cbeaf3}
+#equip{right:14px;bottom:14px;padding:10px;width:310px;pointer-events:auto}#equip h3{margin:0 0 8px;font-size:13px;color:#8deaff}.slots{display:grid;grid-template-columns:repeat(3,1fr);gap:7px}.slot{border:1px solid rgba(255,255,255,.12);border-radius:9px;padding:7px 4px;text-align:center;background:rgba(255,255,255,.05);font-size:11px;cursor:pointer}.slot b{display:block;font-size:16px;margin-bottom:3px}.slot.locked{opacity:.42}.slot.active{border-color:#ffe16a;background:rgba(255,220,80,.14)}
+#hint{position:absolute;top:15%;left:50%;transform:translateX(-50%) translateY(-10px);padding:8px 16px;border-radius:20px;background:rgba(4,19,31,.82);font-weight:800;opacity:0;transition:.25s}#hint.show{opacity:1;transform:translateX(-50%)}
+#touch{position:absolute;inset:0;pointer-events:none}#stick{position:absolute;left:24px;bottom:100px;width:108px;height:108px;border:2px solid rgba(255,255,255,.15);border-radius:50%;pointer-events:auto}.knob{position:absolute;width:48px;height:48px;left:30px;top:30px;border-radius:50%;background:rgba(255,255,255,.24);border:2px solid rgba(255,255,255,.28)}
+.action{position:absolute;pointer-events:auto;width:62px;height:62px;border-radius:50%;border:2px solid rgba(255,255,255,.25);background:rgba(7,25,41,.72);box-shadow:inset 0 0 20px rgba(255,255,255,.08);font-weight:900;text-align:center;color:#fff}.action:active{transform:scale(.92)}#attack{right:28px;bottom:112px;font-size:18px}#dash{right:105px;bottom:38px;font-size:13px}#travel{right:180px;bottom:38px;font-size:12px}
+#menu{position:absolute;inset:0;background:linear-gradient(120deg,rgba(3,20,35,.96),rgba(8,55,75,.92));display:flex;align-items:center;justify-content:center;pointer-events:auto;text-align:center}#menu.hide{display:none}.title{font-size:60px;font-weight:1000;letter-spacing:3px;text-shadow:0 5px 0 #0a3147}.title span{color:#ffd65a}.subtitle{color:#91d5e8;margin:-8px 0 28px}.bigbtn{border:0;border-radius:12px;padding:15px 38px;background:linear-gradient(135deg,#ffcf55,#ff8b42);color:#48240a;font-weight:1000;font-size:18px;cursor:pointer;box-shadow:0 10px 30px rgba(255,173,75,.25)}
+@media(max-width:700px){#hud{top:8px;left:8px;width:220px;padding:8px}#stats{top:8px;right:8px;padding:7px}#log{display:none}#equip{right:8px;bottom:8px;width:230px}.slot{font-size:9px}.title{font-size:38px}#stick{width:96px;height:96px}.knob{width:44px;height:44px;left:26px;top:26px}}
+</style></head>
+<body>
+<canvas id="game"></canvas>
+<div id="ui">
+ <div id="hud" class="panel"><span id="name">MARINHEIRO</span><span id="level">Lv. 1</span><div class="bar"><div id="hp" class="fill"></div></div><div class="bar xp"><div id="xp" class="fill"></div></div></div>
+ <div id="stats" class="panel"><div class="sea" id="seaName">SEA 1 • Greenwind</div><div class="gold"><span id="coins">0</span> B$</div></div>
+ <div id="log" class="panel"><b>Missão</b><div id="quest">Derrote Piratas para subir de nível</div></div>
+ <div id="equip" class="panel"><h3>CARREGAMENTO • clique para trocar</h3><div class="slots">
+  <div class="slot active" data-type="weapon"><b>🔫</b><span id="wname">Bazuca</span></div><div class="slot locked" data-type="weapon" data-level="700"><b>🔫</b>Pistola</div><div class="slot locked" data-type="weapon" data-level="1500"><b>🎸</b>Skull Guitar</div>
+  <div class="slot locked" data-type="sword" data-level="1500"><b>⚔️</b>CDK</div><div class="slot locked" data-type="sword" data-level="700"><b>⚔️</b>TTK</div><div class="slot locked" data-type="accessory" data-level="1500"><b>🦈</b>Shark Amulet</div>
+ </div></div>
+ <div id="hint"></div>
+ <div id="touch"><div id="stick"><div class="knob"></div></div><button class="action" id="attack">ATK</button><button class="action" id="dash">CORRER</button><button class="action" id="travel">VIAJAR</button></div>
+ <div id="menu"><div><div class="title">OCEAN <span>LEGEND</span></div><div class="subtitle">TRÊS MARES • UMA LENDAGENS</div><button class="bigbtn" id="start">JOGAR</button></div></div>
+</div>
+<script src="game.js"></script>
+</body></html>
